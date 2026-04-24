@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Milestone 3 — Voice Input on ChatGPT India</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  :root {
+    --teal: #1D9E75;
+    --teal-light: #E1F5EE;
+    --teal-mid: #5DCAA5;
+    --teal-dark: #085041;
+    --amber: #EF9F27;
+    --amber-light: #FAEEDA;
+    --amber-dark: #854F0B;
+    --purple: #7F77DD;
+    --purple-light: #EEEDFE;
+    --purple-dark: #3C3489;
+    --coral: #D85A30;
+    --coral-light: #FAECE7;
+    --ink: #1a1a1a;
+    --ink-2: #444;
+    --ink-3: #777;
+    --rule: #e2e0d8;
+    --bg: #FAF9F6;
+    --white: #ffffff;
+    --card-bg: #F4F2ED;
+  }
+ 
+  html { font-size: 16px; }
+ 
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+    font-weight: 300;
+    padding: 0;
+  }
+ 
+  /* ── COVER ── */
+  .cover {
+    background: var(--ink);
+    color: var(--white);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 60px 72px;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+  }
+ 
+  .cover-eyebrow {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--teal-mid);
+    margin-bottom: 24px;
+  }
+ 
+  .cover-title {
+    font-size: 52px;
+    font-weight: 300;
+    line-height: 1.1;
+    margin-bottom: 8px;
+    max-width: 600px;
+  }
+ 
+  .cover-title em {
+    font-style: italic;
+    color: var(--teal-mid);
+  }
+ 
+  .cover-sub {
+    font-size: 15px;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 48px;
+    font-weight: 300;
+  }
+ 
+  .cover-meta {
+    display: flex;
+    gap: 48px;
+    border-top: 0.5px solid rgba(255,255,255,0.15);
+    padding-top: 24px;
+  }
+ 
+  .cover-meta-item { }
+  .cover-meta-label { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 4px; }
+  .cover-meta-value { font-size: 13px; color: rgba(255,255,255,0.75); }
+ 
+  .cover-bg-text {
+    position: absolute;
+    top: 40px;
+    right: -30px;
+    font-size: 220px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.03);
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+ 
+  /* ── PAGE STRUCTURE ── */
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 72px;
+    page-break-after: always;
+  }
+ 
+  .page-num {
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 48px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .page-num::after {
+    content: '';
+    flex: 1;
+    height: 0.5px;
+    background: var(--rule);
+  }
+ 
+  .page-heading {
+    font-size: 30px;
+    font-weight: 300;
+    line-height: 1.2;
+    margin-bottom: 8px;
+    color: var(--ink);
+  }
+ 
+  .page-heading em {
+    font-style: italic;
+    color: var(--teal);
+  }
+ 
+  .page-subheading {
+    font-size: 13px;
+    color: var(--ink-3);
+    margin-bottom: 40px;
+    font-weight: 300;
+  }
+ 
+  /* ── BODY COPY ── */
+  p { font-size: 14px; color: var(--ink-2); margin-bottom: 16px; line-height: 1.7; }
+  p:last-child { margin-bottom: 0; }
+ 
+  /* ── SECTION LABELS ── */
+  .label {
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 12px;
+  }
+ 
+  /* ── CARDS ── */
+  .card {
+    background: var(--white);
+    border: 0.5px solid var(--rule);
+    border-radius: 10px;
+    padding: 20px 24px;
+  }
+ 
+  .card-teal { border-left: 3px solid var(--teal); }
+  .card-amber { border-left: 3px solid var(--amber); }
+  .card-purple { border-left: 3px solid var(--purple); }
+  .card-coral { border-left: 3px solid var(--coral); }
+ 
+  .card-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 6px;
+  }
+ 
+  .card-body {
+    font-size: 12px;
+    color: var(--ink-2);
+    line-height: 1.6;
+  }
+ 
+  /* ── GRID LAYOUTS ── */
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 32px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 32px; }
+ 
+  /* ── SOLUTION DIRECTION CARDS ── */
+  .solution-card {
+    border: 0.5px solid var(--rule);
+    border-radius: 10px;
+    padding: 20px;
+    background: var(--white);
+    position: relative;
+  }
+ 
+  .solution-card.chosen {
+    border: 2px solid var(--teal);
+    background: var(--teal-light);
+  }
+ 
+  .solution-badge {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border-radius: 4px;
+    padding: 2px 7px;
+    margin-bottom: 10px;
+  }
+ 
+  .badge-chosen { background: var(--teal); color: white; }
+  .badge-alt { background: var(--card-bg); color: var(--ink-3); }
+ 
+  .sol-title { font-size: 14px; font-weight: 500; margin-bottom: 6px; color: var(--ink); }
+  .sol-desc { font-size: 12px; color: var(--ink-2); line-height: 1.6; margin-bottom: 12px; }
+ 
+  .tradeoff-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    font-size: 10px;
+    border-radius: 20px;
+    padding: 2px 9px;
+    border: 0.5px solid var(--rule);
+    color: var(--ink-3);
+  }
+  .pill-teal { background: var(--teal-light); border-color: var(--teal-mid); color: var(--teal-dark); }
+  .pill-amber { background: var(--amber-light); border-color: var(--amber); color: var(--amber-dark); }
+  .pill-purple { background: var(--purple-light); border-color: var(--purple); color: var(--purple-dark); }
+ 
+  /* ── INSIGHT CALLOUT ── */
+  .callout {
+    background: var(--ink);
+    color: var(--white);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+  }
+  .callout-label { font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--teal-mid); margin-bottom: 8px; }
+  .callout-text { font-size: 14px; line-height: 1.65; color: rgba(255,255,255,0.85); font-weight: 300; }
+  .callout-text strong { color: var(--teal-mid); font-weight: 500; }
+ 
+  /* ── USER FLOW ── */
+  .flow-step-row {
+    display: flex;
+    gap: 0;
+    margin-bottom: 24px;
+    align-items: stretch;
+  }
+ 
+  .flow-node {
+    flex: 1;
+    border: 0.5px solid var(--rule);
+    border-radius: 0;
+    padding: 16px;
+    background: var(--white);
+    position: relative;
+  }
+ 
+  .flow-node:first-child { border-radius: 10px 0 0 10px; }
+  .flow-node:last-child { border-radius: 0 10px 10px 0; }
+  .flow-node:not(:first-child) { border-left: none; }
+ 
+  .flow-node.highlight { background: var(--teal-light); border-color: var(--teal-mid); }
+ 
+  .flow-node-num {
+    font-size: 9px;
+    font-weight: 500;
+    color: var(--teal);
+    margin-bottom: 4px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+ 
+  .flow-node-title { font-size: 12px; font-weight: 500; color: var(--ink); margin-bottom: 4px; }
+  .flow-node-desc { font-size: 11px; color: var(--ink-2); line-height: 1.5; }
+ 
+  /* ── KPI TABLE ── */
+  .kpi-section { margin-bottom: 28px; }
+  .kpi-section-title {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 0.5px solid var(--rule);
+  }
+ 
+  .kpi-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 0.5px solid var(--rule);
+    align-items: baseline;
+  }
+ 
+  .kpi-row:last-child { border-bottom: none; }
+ 
+  .kpi-metric { font-size: 12px; color: var(--ink); }
+  .kpi-target { font-size: 11px; color: var(--teal-dark); font-weight: 500; font-family: 'DM Mono', monospace; }
+  .kpi-why { font-size: 10px; color: var(--ink-3); line-height: 1.4; }
+  .kpi-header { font-size: 9px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+ 
+  /* ── DIVIDER ── */
+  .hr { height: 0.5px; background: var(--rule); margin: 32px 0; }
+ 
+  /* ── ANNOTATION NOTE ── */
+  .note {
+    border-radius: 6px;
+    padding: 10px 14px;
+    font-size: 11px;
+    line-height: 1.6;
+    margin-bottom: 8px;
+    color: var(--ink-2);
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .note-teal { background: var(--teal-light); }
+  .note-amber { background: var(--amber-light); }
+  .note-purple { background: var(--purple-light); }
+  .note-icon { font-size: 12px; flex-shrink: 0; margin-top: 1px; }
+  .note strong { font-weight: 500; color: var(--ink); }
+ 
+  /* ── WHAT/WHY TABLE ── */
+  .ww-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 0.5px solid var(--rule);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .ww-cell {
+    padding: 14px 18px;
+    border-right: 0.5px solid var(--rule);
+    border-bottom: 0.5px solid var(--rule);
+  }
+  .ww-cell:nth-child(even) { border-right: none; }
+  .ww-cell:nth-last-child(-n+2) { border-bottom: none; }
+  .ww-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink-3); margin-bottom: 4px; }
+  .ww-value { font-size: 12px; color: var(--ink); line-height: 1.5; }
+ 
+  @media print {
+    .cover, .page { page-break-after: always; }
+    body { background: white; }
+    .cover { min-height: 100vh; }
+  }
+</style>
+</head>
+<body>
+ 
+<!-- COVER -->
+<div class="cover">
+  <div class="cover-bg-text">M3</div>
+  <div class="cover-eyebrow">ChatGPT India · Voice Input · Milestone 3</div>
+  <h1 class="cover-title">Reframing the<br><em>interface</em> itself</h1>
+  <p class="cover-sub">Solution directions, chosen approach, user flow & success metrics</p>
+  <div class="cover-meta">
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Problem</div>
+      <div class="cover-meta-value">UI primes search-bar behaviour, not voice</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Segment</div>
+      <div class="cover-meta-value">Urban Indian mobile users</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="cover-meta-label">Stage</div>
+      <div class="cover-meta-value">Pre-PRD · Solution scoping</div>
+    </div>
+  </div>
+</div>
+ 
+<!-- PAGE 1 — SOLUTION DIRECTIONS -->
+<div class="page">
+  <div class="page-num">Page 01 — Solution directions & selection</div>
+ 
+  <h2 class="page-heading">Three directions to <em>break</em> the search-bar mental model</h2>
+  <p class="page-subheading">Each addresses the core insight: the interface is teaching users the wrong behaviour.</p>
+ 
+  <div class="callout">
+    <div class="callout-label">From Milestone 2</div>
+    <p class="callout-text">The real barrier isn't technical. Users have a <strong>mental model mismatch</strong>: ChatGPT looks and feels like a search bar, so they interact with it like one — typed queries, no conversation, voice feels out of place. The UI is the teacher, and right now it's teaching the wrong lesson.</p>
+  </div>
+ 
+  <div class="label">The three directions</div>
+ 
+  <div class="grid-3" style="margin-bottom:16px;">
+ 
+    <div class="solution-card chosen">
+      <div class="solution-badge badge-chosen">Selected</div>
+      <div class="sol-title">Direction A — Contextual modes + rich empty state</div>
+      <div class="sol-desc">Redesign the home screen with a contextual mode selector (Commute, Work, Create, Learn) and replace the blank prompt with curated suggestions. Voice becomes the primary CTA in the input bar.</div>
+      <div class="tradeoff-row">
+        <span class="pill pill-teal">High impact</span>
+        <span class="pill pill-amber">Medium effort</span>
+        <span class="pill pill-teal">High confidence</span>
+      </div>
+    </div>
+ 
+    <div class="solution-card">
+      <div class="solution-badge badge-alt">Considered</div>
+      <div class="sol-title">Direction B — Dedicated voice-onboarding flow</div>
+      <div class="sol-desc">A first-time-use walkthrough that introduces voice via a guided task ("Try asking me to write a message"). Earphone detection triggers a privacy-unlocked voice prompt.</div>
+      <div class="tradeoff-row">
+        <span class="pill pill-teal">Medium impact</span>
+        <span class="pill pill-teal">Lower effort</span>
+        <span class="pill">One-shot</span>
+      </div>
+    </div>
+ 
+    <div class="solution-card">
+      <div class="solution-badge badge-alt">Considered</div>
+      <div class="sol-title">Direction C — Voice-first alternative app mode</div>
+      <div class="sol-desc">A togglable "Voice mode" that transforms the entire UI — waveform replaces chat, transcript-first display, no text input bar visible. Opt-in for power users.</div>
+      <div class="tradeoff-row">
+        <span class="pill">High effort</span>
+        <span class="pill pill-amber">Niche appeal</span>
+        <span class="pill">Low confidence</span>
+      </div>
+    </div>
+ 
+  </div>
+ 
+  <div class="hr"></div>
+  <div class="label">Selection rationale — Direction A</div>
+ 
+  <div class="ww-row">
+    <div class="ww-cell">
+      <div class="ww-label">Why modes work</div>
+      <div class="ww-value">Context primes intent. A user who selects "Commute" mentally shifts into a voice-friendly state — they're already expecting hands-free interaction. The mode does the permission-giving the app can't do explicitly.</div>
+    </div>
+    <div class="ww-cell">
+      <div class="ww-label">Why the empty state matters</div>
+      <div class="ww-value">Blank page = search box. Suggested prompts say "this is a conversation partner, not a query tool." This is the cheapest possible way to shift the mental model — no new infrastructure, just copy and design.</div>
+    </div>
+    <div class="ww-cell">
+      <div class="ww-label">Why not Direction B</div>
+      <div class="ww-value">Onboarding flows are skipped by >60% of users. It's a one-time intervention with no sustained effect. The home screen change works every session, not just the first.</div>
+    </div>
+    <div class="ww-cell">
+      <div class="ww-label">Why not Direction C</div>
+      <div class="ww-value">Opt-in voice mode creates a false binary — users who don't opt in never encounter voice at all. We need voice to be ambient and ever-present, not a separate mode users have to find.</div>
+    </div>
+  </div>
+ 
+  <div class="note note-teal">
+    <span class="note-icon">↗</span>
+    <span><strong>Key trade-off accepted:</strong> Direction A requires a home screen redesign, which involves design and engineering effort across all user states (new user, returning user, different time-of-day greetings). This is higher effort than Direction B — but the sustained, session-level impact justifies it.</span>
+  </div>
+ 
+</div>
+ 
+<!-- PAGE 2 — USER FLOW + WIREFRAMES -->
+<div class="page">
+  <div class="page-num">Page 02 — User flow & annotated wireframes</div>
+ 
+  <h2 class="page-heading">How a user <em>discovers</em> and uses voice — end to end</h2>
+  <p class="page-subheading">Five moments from opening the app to completing a voice-first interaction — Priya, 28, product manager, Bengaluru.</p>
+ 
+  <!-- FLOW BAR -->
+  <div class="flow-step-row" style="margin-bottom:24px;">
+    <div class="flow-node">
+      <div class="flow-node-num">01</div>
+      <div class="flow-node-title">Opens app</div>
+      <div class="flow-node-desc">Greeted by name. Mode selector visible immediately.</div>
+    </div>
+    <div class="flow-node highlight">
+      <div class="flow-node-num">02</div>
+      <div class="flow-node-title">Selects mode</div>
+      <div class="flow-node-desc">Taps "Work." Suggestion cards update contextually.</div>
+    </div>
+    <div class="flow-node">
+      <div class="flow-node-num">03</div>
+      <div class="flow-node-title">Taps mic</div>
+      <div class="flow-node-desc">Mic is the primary CTA. Privacy badge appears instantly.</div>
+    </div>
+    <div class="flow-node highlight">
+      <div class="flow-node-num">04</div>
+      <div class="flow-node-title">Reviews transcript</div>
+      <div class="flow-node-desc">Edits one word. Sees correction in amber. Sends.</div>
+    </div>
+    <div class="flow-node">
+      <div class="flow-node-num">05</div>
+      <div class="flow-node-title">Continues by voice</div>
+      <div class="flow-node-desc">Mic stays primary for follow-up. Habit forms.</div>
+    </div>
+  </div>
+ 
+  <div class="hr"></div>
+ 
+  <!-- WIREFRAME SECTION 1: Before / After home screen -->
+  <div class="label" style="margin-bottom:16px;">Wireframes — Screen 1: Home screen redesign</div>
+ 
+  <div style="display:grid;grid-template-columns:1fr 48px 1fr;gap:0;align-items:start;margin-bottom:28px;">
+ 
+    <!-- BEFORE PHONE -->
+    <div>
+      <div style="font-size:10px;font-weight:500;color:var(--ink-3);margin-bottom:10px;text-align:center;">Current state</div>
+      <div style="display:flex;justify-content:center;">
+        <div style="width:190px;background:#fff;border:1px solid #d0cec6;border-radius:28px;padding:14px 12px;box-shadow:0 2px 12px rgba(0,0,0,0.07);">
+          <!-- status bar -->
+          <div style="display:flex;justify-content:space-between;font-size:8px;color:#aaa;margin-bottom:10px;padding:0 2px;">
+            <span>9:41</span><span style="display:flex;gap:3px;align-items:center;"><span style="width:10px;height:5px;border:1px solid #aaa;border-radius:1px;"></span></span>
+          </div>
+          <!-- top bar -->
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <span style="font-size:11px;font-weight:500;color:#1a1a1a;">ChatGPT</span>
+            <div style="width:20px;height:20px;border-radius:50%;border:0.5px solid #ddd;"></div>
+          </div>
+          <!-- empty state -->
+          <div style="text-align:center;padding:32px 0 28px;">
+            <div style="width:32px;height:32px;border-radius:50%;background:#f0f0f0;margin:0 auto 10px;"></div>
+            <div style="font-size:10px;color:#888;">How can I help you today?</div>
+          </div>
+          <!-- input bar — mic buried -->
+          <div style="border:0.5px solid #ddd;border-radius:20px;padding:7px 10px;display:flex;align-items:center;gap:6px;margin-top:8px;">
+            <div style="width:13px;height:13px;border-radius:50%;border:0.5px solid #ccc;flex-shrink:0;"></div>
+            <span style="font-size:8px;color:#bbb;flex:1;">Message</span>
+            <div style="width:13px;height:13px;border-radius:50%;border:0.5px solid #ccc;"></div>
+          </div>
+          <!-- annotation callouts -->
+          <div style="margin-top:10px;background:#FAEEDA;border-left:2px solid #EF9F27;border-radius:0 4px 4px 0;padding:4px 7px;font-size:8px;color:#854F0B;">A  Mic buried, equal to attachments</div>
+          <div style="margin-top:5px;background:#FAEEDA;border-left:2px solid #EF9F27;border-radius:0 4px 4px 0;padding:4px 7px;font-size:8px;color:#854F0B;">B  Empty state = blank search box</div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ARROW -->
+    <div style="display:flex;align-items:center;justify-content:center;padding-top:60px;">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+        <path d="M6 16h20M18 8l8 8-8 8" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+ 
+    <!-- AFTER PHONE -->
+    <div>
+      <div style="font-size:10px;font-weight:500;color:var(--teal);margin-bottom:10px;text-align:center;">Redesigned state</div>
+      <div style="display:flex;justify-content:center;">
+        <div style="width:190px;background:#fff;border:1.5px solid #5DCAA5;border-radius:28px;padding:14px 12px;box-shadow:0 2px 16px rgba(29,158,117,0.12);">
+          <!-- status bar -->
+          <div style="display:flex;justify-content:space-between;font-size:8px;color:#aaa;margin-bottom:10px;padding:0 2px;">
+            <span>9:41</span><span style="display:flex;gap:3px;align-items:center;"><span style="width:10px;height:5px;border:1px solid #aaa;border-radius:1px;"></span></span>
+          </div>
+          <!-- top bar -->
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:11px;font-weight:500;color:#1a1a1a;">ChatGPT</span>
+            <div style="width:20px;height:20px;border-radius:50%;border:0.5px solid #ddd;"></div>
+          </div>
+          <!-- greeting -->
+          <div style="font-size:8.5px;color:#888;margin-bottom:2px;">Good morning, Priya</div>
+          <div style="font-size:13px;font-weight:500;color:#1a1a1a;margin-bottom:9px;">What's the plan?</div>
+          <!-- mode chips — A annotation -->
+          <div style="display:flex;gap:4px;margin-bottom:3px;">
+            <div style="flex:1;border-radius:20px;border:0.5px solid #ddd;padding:4px 2px;text-align:center;font-size:7px;color:#888;">Commute</div>
+            <div style="flex:1;border-radius:20px;background:#1D9E75;border:0.5px solid #1D9E75;padding:4px 2px;text-align:center;font-size:7px;color:#fff;font-weight:500;">Work</div>
+            <div style="flex:1;border-radius:20px;border:0.5px solid #ddd;padding:4px 2px;text-align:center;font-size:7px;color:#888;">Create</div>
+            <div style="flex:1;border-radius:20px;border:0.5px solid #ddd;padding:4px 2px;text-align:center;font-size:7px;color:#888;">Learn</div>
+          </div>
+          <div style="background:#E1F5EE;border-left:2px solid #1D9E75;border-radius:0 4px 4px 0;padding:3px 6px;font-size:7.5px;color:#085041;margin-bottom:7px;">A  Mode sets context + suggestions below</div>
+          <!-- suggestion cards -->
+          <div style="border:0.5px solid #e5e3dc;border-radius:7px;background:#f8f7f4;padding:6px 8px;margin-bottom:4px;">
+            <div style="font-size:7px;color:#aaa;margin-bottom:2px;">Try asking</div>
+            <div style="font-size:8px;color:#333;line-height:1.4;">Draft a follow-up email to the client</div>
+          </div>
+          <div style="border:0.5px solid #e5e3dc;border-radius:7px;background:#f8f7f4;padding:6px 8px;margin-bottom:8px;">
+            <div style="font-size:8px;color:#333;line-height:1.4;">Summarise my notes from yesterday</div>
+          </div>
+          <!-- voice bar — B annotation -->
+          <div style="border:0.5px solid #5DCAA5;border-radius:20px;padding:6px 10px;display:flex;align-items:center;gap:7px;background:#f0fbf7;">
+            <div style="width:22px;height:22px;border-radius:50%;background:#1D9E75;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+              <svg width="10" height="12" viewBox="0 0 10 12" fill="none"><rect x="3" y="0" width="4" height="7" rx="2" fill="white"/><path d="M1 5.5a4 4 0 008 0" stroke="white" stroke-width="1.2" stroke-linecap="round"/><line x1="5" y1="9.5" x2="5" y2="11.5" stroke="white" stroke-width="1.2"/></svg>
+            </div>
+            <span style="font-size:7.5px;color:#0F6E56;flex:1;">Tap to speak · Hinglish OK</span>
+            <span style="font-size:7px;color:#aaa;">or type</span>
+          </div>
+          <div style="background:#E1F5EE;border-left:2px solid #1D9E75;border-radius:0 4px 4px 0;padding:3px 6px;font-size:7.5px;color:#085041;margin-top:5px;">B  Voice is primary CTA · text secondary</div>
+        </div>
+      </div>
+    </div>
+  </div>
+ 
+  <div class="hr"></div>
+ 
+  <!-- WIREFRAME SECTION 2: Voice interaction flow — 3 phones -->
+  <div class="label" style="margin-bottom:16px;">Wireframes — Screen 2: Voice interaction flow (steps 3 → 4 → 5)</div>
+ 
+  <div style="display:grid;grid-template-columns:1fr 32px 1fr 32px 1fr;gap:0;align-items:start;margin-bottom:24px;">
+ 
+    <!-- PHONE 3 — Listening -->
+    <div>
+      <div style="font-size:9px;font-weight:500;color:var(--ink-3);margin-bottom:8px;text-align:center;">Step 3 — Listening</div>
+      <div style="display:flex;justify-content:center;">
+        <div style="width:170px;background:#f0fbf7;border:1.5px solid #5DCAA5;border-radius:28px;padding:13px 11px;box-shadow:0 2px 12px rgba(29,158,117,0.1);">
+          <div style="display:flex;justify-content:space-between;font-size:8px;color:#aaa;margin-bottom:9px;"><span>9:42</span><span>●●●</span></div>
+          <!-- privacy badge — C annotation -->
+          <div style="display:inline-flex;align-items:center;gap:4px;background:#E1F5EE;border-radius:10px;padding:3px 8px;font-size:7px;color:#0F6E56;margin-bottom:9px;">
+            <svg width="8" height="9" viewBox="0 0 10 12" fill="none"><path d="M5 1L1 3v4c0 2.5 1.8 4.8 4 5.4C7.2 11.8 9 9.5 9 7V3L5 1z" fill="#0F6E56"/></svg>
+            No auto-send · Review first
+          </div>
+          <div style="background:#E1F5EE;border-left:2px solid #1D9E75;border-radius:0 4px 4px 0;padding:3px 6px;font-size:7px;color:#085041;margin-bottom:8px;">C  Privacy badge — persistent during record</div>
+          <!-- waveform -->
+          <div style="display:flex;align-items:flex-end;gap:2.5px;height:22px;justify-content:center;margin-bottom:6px;">
+            <div style="width:3px;height:5px;background:#1D9E75;border-radius:2px;"></div>
+            <div style="width:3px;height:13px;background:#1D9E75;border-radius:2px;"></div>
+            <div style="width:3px;height:18px;background:#1D9E75;border-radius:2px;"></div>
+            <div style="width:3px;height:10px;background:#1D9E75;border-radius:2px;"></div>
+            <div style="width:3px;height:20px;background:#1D9E75;border-radius:2px;"></div>
+            <div style="width:3px;height:7px;background:#1D9E75;border-radius:2px;"></div>
+            <div style="width:3px;height:15px;background:#1D9E75;border-radius:2px;"></div>
+            <div style="width:3px;height:4px;background:#5DCAA5;border-radius:2px;"></div>
+            <div style="width:3px;height:11px;background:#5DCAA5;border-radius:2px;"></div>
+          </div>
+          <div style="font-size:8px;color:#0F6E56;text-align:center;margin-bottom:8px;">Listening…</div>
+          <!-- live transcript -->
+          <div style="background:#fff;border:0.5px solid #9FE1CB;border-radius:7px;padding:6px 8px;font-size:7.5px;color:#333;line-height:1.5;margin-bottom:5px;">
+            Write a follow-up email to the client for the Bangalore project…<span style="display:inline-block;width:5px;height:9px;background:#1D9E75;border-radius:1px;margin-left:1px;vertical-align:middle;"></span>
+          </div>
+          <div style="font-size:7px;color:#0F6E56;margin-bottom:10px;">Live transcript as you speak</div>
+          <!-- stop button -->
+          <div style="text-align:center;">
+            <div style="display:inline-flex;width:34px;height:34px;border-radius:50%;background:#1D9E75;align-items:center;justify-content:center;">
+              <div style="width:10px;height:10px;background:#fff;border-radius:2px;"></div>
+            </div>
+            <div style="font-size:7px;color:#aaa;margin-top:4px;">Tap to stop</div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ARROW 1 -->
+    <div style="display:flex;align-items:center;justify-content:center;padding-top:80px;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 12h16M14 6l6 6-6 6" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+ 
+    <!-- PHONE 4 — Review & edit -->
+    <div>
+      <div style="font-size:9px;font-weight:500;color:var(--ink-3);margin-bottom:8px;text-align:center;">Step 4 — Review & edit</div>
+      <div style="display:flex;justify-content:center;">
+        <div style="width:170px;background:#fff;border:1px solid #d0cec6;border-radius:28px;padding:13px 11px;box-shadow:0 2px 12px rgba(0,0,0,0.07);">
+          <div style="display:flex;justify-content:space-between;font-size:8px;color:#aaa;margin-bottom:9px;"><span>9:42</span><span>●●●</span></div>
+          <div style="font-size:8px;font-weight:500;color:#1a1a1a;margin-bottom:7px;">Review before sending</div>
+          <!-- editable transcript — D annotation -->
+          <div style="border:0.5px solid #ddd;border-radius:7px;background:#f8f7f4;padding:7px 9px;margin-bottom:4px;">
+            <div style="font-size:7.5px;color:#333;line-height:1.6;">Write a follow-up email to the client for the <span style="background:#FAEEDA;border-radius:2px;padding:1px 3px;color:#854F0B;">Bengaluru</span> project about the revised timeline</div>
+            <div style="font-size:7px;color:#854F0B;margin-top:4px;">Auto-corrected 1 word · tap to undo</div>
+          </div>
+          <div style="background:#EEEDFE;border-left:2px solid #7F77DD;border-radius:0 4px 4px 0;padding:3px 6px;font-size:7px;color:#3C3489;margin-bottom:6px;">D  Editable · corrections visible before send</div>
+          <div style="font-size:7px;color:#1D9E75;margin-bottom:10px;">Tap any word to edit · or re-record</div>
+          <!-- tone toggle -->
+          <div style="border-top:0.5px solid #eee;padding-top:6px;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:7px;color:#aaa;">Tone: Professional</span>
+            <span style="font-size:7px;color:#1D9E75;">Change?</span>
+          </div>
+          <!-- send buttons -->
+          <div style="display:flex;gap:5px;">
+            <div style="flex:1;border:0.5px solid #ddd;border-radius:6px;padding:5px;text-align:center;font-size:7.5px;color:#888;">Re-record</div>
+            <div style="flex:1;background:#1D9E75;border-radius:6px;padding:5px;text-align:center;font-size:7.5px;color:#fff;font-weight:500;">Send</div>
+          </div>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ARROW 2 -->
+    <div style="display:flex;align-items:center;justify-content:center;padding-top:80px;">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M4 12h16M14 6l6 6-6 6" stroke="#1D9E75" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+ 
+    <!-- PHONE 5 — Response + continue -->
+    <div>
+      <div style="font-size:9px;font-weight:500;color:var(--ink-3);margin-bottom:8px;text-align:center;">Step 5 — Response</div>
+      <div style="display:flex;justify-content:center;">
+        <div style="width:170px;background:#fff;border:1px solid #d0cec6;border-radius:28px;padding:13px 11px;box-shadow:0 2px 12px rgba(0,0,0,0.07);">
+          <div style="display:flex;justify-content:space-between;font-size:8px;color:#aaa;margin-bottom:9px;"><span>9:43</span><span>●●●</span></div>
+          <!-- user bubble -->
+          <div style="display:flex;justify-content:flex-end;margin-bottom:6px;">
+            <div style="background:#1D9E75;border-radius:10px 10px 2px 10px;padding:5px 8px;max-width:80%;font-size:7.5px;color:#fff;line-height:1.4;">Write a follow-up email for the Bengaluru project…</div>
+          </div>
+          <!-- AI response -->
+          <div style="display:flex;gap:5px;margin-bottom:8px;align-items:flex-start;">
+            <div style="width:15px;height:15px;border-radius:50%;background:#f0f0f0;flex-shrink:0;border:0.5px solid #ddd;"></div>
+            <div style="background:#f8f7f4;border-radius:2px 10px 10px 10px;padding:6px 8px;font-size:7.5px;color:#333;line-height:1.5;flex:1;">Subject: Follow-up on Bengaluru Project Timeline<br><br>Hi [Name],<br>Hope you're well. I wanted to follow up on…</div>
+          </div>
+          <!-- action row -->
+          <div style="display:flex;gap:3px;margin-bottom:8px;">
+            <div style="flex:1;border:0.5px solid #ddd;border-radius:4px;padding:3px 4px;font-size:6.5px;color:#888;text-align:center;">Copy</div>
+            <div style="flex:1;border:0.5px solid #ddd;border-radius:4px;padding:3px 4px;font-size:6.5px;color:#888;text-align:center;">Shorter</div>
+            <div style="flex:1;border:0.5px solid #ddd;border-radius:4px;padding:3px 4px;font-size:6.5px;color:#888;text-align:center;">Follow-up</div>
+          </div>
+          <!-- voice stays primary -->
+          <div style="border:0.5px solid #5DCAA5;border-radius:20px;padding:5px 9px;display:flex;align-items:center;gap:6px;background:#f0fbf7;">
+            <div style="width:18px;height:18px;border-radius:50%;background:#1D9E75;flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+              <svg width="8" height="10" viewBox="0 0 10 12" fill="none"><rect x="3" y="0" width="4" height="7" rx="2" fill="white"/><path d="M1 5.5a4 4 0 008 0" stroke="white" stroke-width="1.2" stroke-linecap="round"/><line x1="5" y1="9.5" x2="5" y2="11.5" stroke="white" stroke-width="1.2"/></svg>
+            </div>
+            <span style="font-size:7px;color:#0F6E56;">Continue speaking…</span>
+          </div>
+          <div style="background:#E1F5EE;border-left:2px solid #1D9E75;border-radius:0 4px 4px 0;padding:3px 6px;font-size:7px;color:#085041;margin-top:5px;">Voice stays primary for follow-up</div>
+        </div>
+      </div>
+    </div>
+ 
+  </div>
+ 
+  <div class="hr"></div>
+  <div class="label">Annotation key</div>
+ 
+  <div class="grid-2" style="margin-bottom:0;">
+    <div>
+      <div class="note note-teal" style="margin-bottom:8px;">
+        <span class="note-icon">A</span>
+        <div><strong>Contextual mode selector</strong><br>Four modes change suggestion cards, default tone, and mic label. Ambient and ephemeral — no settings menu needed.</div>
+      </div>
+      <div class="note note-amber" style="margin-bottom:8px;">
+        <span class="note-icon">B</span>
+        <div><strong>Voice as primary CTA</strong><br>Labelled mic is the dominant element in the input bar. Directly fixes the 43% discoverability gap from Milestone 2.</div>
+      </div>
+    </div>
+    <div>
+      <div class="note note-purple" style="margin-bottom:8px;">
+        <span class="note-icon">C</span>
+        <div><strong>Privacy badge during recording</strong><br>"No auto-send · Review first" stays visible throughout. Counters the 61% open-office privacy anxiety from research.</div>
+      </div>
+      <div class="note note-teal">
+        <span class="note-icon">D</span>
+        <div><strong>Editable transcript with visible corrections</strong><br>Amber-highlighted auto-corrections with undo. Addresses "it will mishear and I can't fix it" — the #1 barrier to trust.</div>
+      </div>
+    </div>
+  </div>
+ 
+  <div class="hr"></div>
+  <div class="label">What we are explicitly not doing</div>
+ 
+  <div class="card" style="margin-bottom:0;">
+    <div class="card-body">
+      <strong style="color:var(--ink);font-weight:500;">No auto-send.</strong> Ever. The research was unambiguous: one bad send = permanent abandonment. The "Review before send" pattern is non-negotiable and should survive any future iteration of this feature.<br><br>
+      <strong style="color:var(--ink);font-weight:500;">No always-on mic.</strong> Tap-to-speak only. 33% of Indian voice-tech users already avoid always-on mics (Milestone 1 data). We don't push against this friction — we work with it.<br><br>
+      <strong style="color:var(--ink);font-weight:500;">No forced mode selection.</strong> Modes are a suggestion, not a gate. The mic works fine without selecting a mode. We never create friction to reach the core action.
+    </div>
+  </div>
+ 
+</div>
+ 
+<!-- PAGE 3 — SUCCESS METRICS -->
+<div class="page">
+  <div class="page-num">Page 03 — Success metrics & tracking plan</div>
+ 
+  <h2 class="page-heading">How we know if <em>this worked</em></h2>
+  <p class="page-subheading">Metrics tied directly to the barriers we're trying to remove — not vanity counts.</p>
+ 
+  <div class="callout" style="margin-bottom:32px;">
+    <div class="callout-label">North Star</div>
+    <p class="callout-text"><strong>Weekly Active Voice Conversation Users (WAVCU)</strong> — the share of weekly active users who complete at least one voice-initiated conversation per week. Target: <strong>grow from current ~6% to 25%</strong> among urban Indian mobile users within 3 months of launch.</p>
+  </div>
+ 
+  <div class="kpi-section">
+    <div class="kpi-section-title">Acquisition — did we fix discoverability?</div>
+    <div class="kpi-row">
+      <span class="kpi-header">Metric</span>
+      <span class="kpi-header">Target</span>
+      <span class="kpi-header">Why it matters</span>
+    </div>
+    <div class="kpi-row">
+      <span class="kpi-metric">Mic tap rate (% of sessions where mic is tapped)</span>
+      <span class="kpi-target">&gt; 30%</span>
+      <span class="kpi-why">Currently estimated &lt;10% based on the 28% "tried once" survey finding. A prominent mic should 3× this.</span>
+    </div>
+    <div class="kpi-row">
+      <span class="kpi-metric">Mode selector engagement rate</span>
+      <span class="kpi-target">&gt; 40%</span>
+      <span class="kpi-why">Tells us if users see modes as useful context-setters or ignore them. Drives future investment in the feature.</span>
+    </div>
+    <div class="kpi-row">
+      <span class="kpi-metric">Voice-initiated first session rate (new users)</span>
+      <span class="kpi-target">&gt; 20%</span>
+      <span class="kpi-why">Did the redesigned empty state prime voice as the entry point? Measures onboarding intent shift.</span>
+    </div>
+  </div>
+ 
+  <div class="kpi-section">
+    <div class="kpi-section-title">Activation — did we fix the first-use trust problem?</div>
+    <div class="kpi-row">
+      <span class="kpi-header">Metric</span>
+      <span class="kpi-header">Target</span>
+      <span class="kpi-header">Why it matters</span>
+    </div>
+    <div class="kpi-row">
+      <span class="kpi-metric">First voice session completion rate (mic tap → send)</span>
+      <span class="kpi-target">&gt; 75%</span>
+      <span class="kpi-why">The drop-off between "tried voice" and "completed a voice query" is the trust gap. This is the most important single metric.</span>
+    </div>
+    <div class="kpi-row">
+      <span class="kpi-metric">Mid-session voice abandonment rate</span>
+      <span class="kpi-target">&lt; 15%</span>
+      <span class="kpi-why">The Milestone 2 finding: "one bad transcription → permanent abandonment." Mid-session drop is the canary for accent/trust issues.</span>
+    </div>
+    <div class="kpi-row">
+      <span class="kpi-metric">Transcript edit rate (% of voice sessions with at least one edit)</span>
+      <span class="kpi-target">Track only</span>
+      <span class="kpi-why">Not a success metric — a health signal. High edit rate = transcription quality issue. Low rate = trust or disengagement.</span>
+    </div>
+  </div>
+ 
+  <div class="kpi-section">
+    <div class="kpi-section-title">Retention — did we build a habit?</div>
+    <div class="kpi-row">
+      <span class="kpi-header">Metric</span>
+      <span class="kpi-header">Target</span>
+      <span class="kpi-header">Why it matters</span>
+    </div>
+    <div class="kpi-row">
+      <span class="kpi-metric">Week-4 voice retention rate</span>
+      <span class="kpi-target">&gt; 50%</span>
+      <span class="kpi-why">Retained from Milestone 1 KPI tree. Habit formation is the end goal — a feature used once and abandoned is worse than no feature.</span>
+    </div>
+    <div class="kpi-row">
+      <span class="kpi-metric">Voice sessions per active user per week</span>
+      <span class="kpi-target">&gt; 3</span>
+      <span class="kpi-why">Frequency signal. If users are doing voice once and then reverting to text, the contextual mode nudges aren't working.</span>
+    </div>
+  </div>
+ 
+  <div class="kpi-section">
+    <div class="kpi-section-title">Quality guardrails — what we watch even if other metrics look good</div>
+    <div class="kpi-row">
+      <span class="kpi-header">Metric</span>
+      <span class="kpi-header">Guard rail</span>
+      <span class="kpi-header">Action if breached</span>
+    </div>
+    <div class="kpi-row">
+      <span class="kpi-metric">Hinglish transcription accuracy (sampled)</span>
+      <span class="kpi-target">&ge; 95%</span>
+      <span class="kpi-why">If accuracy falls below this, trust breaks regardless of UX quality. Escalate to STT fine-tuning team immediately.</span>
+    </div>
+    <div class="kpi-row">
+      <span class="kpi-metric">CSAT score for voice sessions</span>
+      <span class="kpi-target">&ge; 4.2 / 5</span>
+      <span class="kpi-why">Catch silent dissatisfaction that doesn't show up in abandonment data. Prompt only after first 3 voice sessions.</span>
+    </div>
+    <div class="kpi-row">
+      <span class="kpi-metric">Overall text session rate (should not decline)</span>
+      <span class="kpi-target">No decrease</span>
+      <span class="kpi-why">We're expanding voice adoption, not cannibalising text. A drop in text sessions would signal we've created friction for existing users.</span>
+    </div>
+  </div>
+ 
+  <div class="note note-amber">
+    <span class="note-icon">!</span>
+    <span><strong>What we won't track as success:</strong> Raw voice session starts. A user who taps the mic, abandons mid-recording, and goes back to typing has not been helped — they've been interrupted. Only completed voice conversations count toward WAVCU.</span>
+  </div>
+ 
+</div>
+ 
+</body>
+</html>
+ 
+
+
