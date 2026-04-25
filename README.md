@@ -1,6 +1,7 @@
 # 🎙️ ChatGPT Voice Input — India Growth Strategy
 ### A Product Case Study: Driving Voice Adoption Among Urban Indian Mobile Users
 
+https://gilded-mousse-b37ea5.netlify.app/
 ---
 
 ## 📌 Project Overview
