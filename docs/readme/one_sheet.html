@@ -1,0 +1,472 @@
+<title>Voice Input India</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;900&family=Manrope:wght@400;600;800&family=Martian+Mono:wght@400;600&display=swap">
+<style>
+/* Identity: a voice signal console. Cool slate paper, a hot pink voice signal, teal for targets, amber for the corrections the user can see and undo. */
+:root {
+  --paper: #edf2f4;
+  --card: #ffffff;
+  --ink: #0e2a30;
+  --muted: #5b7076;
+  --rule: #cfdbdf;
+  --voice: #e2336b;
+  --voice-soft: #fde2ea;
+  --teal: #0c8f9b;
+  --teal-soft: #d8f0f2;
+  --amber: #e89a00;
+  --amber-soft: #fff0cc;
+  --deep: #0e2a30;
+  --deep-ink: #eef6f7;
+  --display: "Unbounded", "Arial Black", sans-serif;
+  --body: "Manrope", system-ui, sans-serif;
+  --mono: "Martian Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #091315; --card: #101d20; --ink: #e6f1f3; --muted: #93aab0; --rule: #22373c;
+    --voice: #ff6b97; --voice-soft: #3a1422; --teal: #45d0db; --teal-soft: #0f3236;
+    --amber: #ffc23d; --amber-soft: #3a2c08; --deep: #152a2f; --deep-ink: #eef6f7;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #091315; --card: #101d20; --ink: #e6f1f3; --muted: #93aab0; --rule: #22373c;
+  --voice: #ff6b97; --voice-soft: #3a1422; --teal: #45d0db; --teal-soft: #0f3236;
+  --amber: #ffc23d; --amber-soft: #3a2c08; --deep: #152a2f; --deep-ink: #eef6f7;
+}
+* { box-sizing: border-box; margin: 0; }
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.sheet { width: 960px; margin: 0 auto; padding: 12px 20px; display: grid; gap: 14px; }
+
+/* track: a panel styled like a channel strip, with a signal meter down the right edge */
+.track { position: relative; background: var(--card); padding: 24px 56px 26px 28px; border-radius: 6px; }
+.track::after { content: ""; position: absolute; right: 18px; top: 24px; bottom: 24px; width: 6px; border-radius: 3px; background: linear-gradient(var(--voice), var(--amber) 45%, var(--teal)); opacity: .85; transform-origin: bottom; animation: meter 1.2s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes meter { from { transform: scaleY(0); } }
+.ch { display: flex; align-items: center; gap: 12px; }
+.ch .id { font-family: var(--mono); font-size: 10.5px; font-weight: 600; color: var(--voice); border: 1.5px solid var(--voice); border-radius: 99px; padding: 2px 9px; white-space: nowrap; }
+.ch .kick { font-family: var(--mono); font-size: 10.5px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.track h2 { font-family: var(--display); font-weight: 700; font-size: 25px; line-height: 1.15; margin-top: 10px; letter-spacing: -.01em; }
+.track h2 em { font-style: normal; color: var(--voice); }
+.label { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.note { font-size: 11.5px; color: var(--muted); }
+
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { 0% { opacity: 0; transform: scale(.3); } 70% { opacity: 1; transform: scale(1.12); } }
+@keyframes growx { from { transform: scaleX(0); } }
+@keyframes growy { from { transform: scaleY(0); } }
+@keyframes stamp { 0% { opacity: 0; transform: scale(2) rotate(-6deg); } 60% { opacity: 1; transform: scale(.95) rotate(-6deg); } 100% { transform: rotate(-6deg); } }
+
+/* ---------- hero ---------- */
+.hero { background: var(--deep); color: var(--deep-ink); border-radius: 6px; padding: 28px 30px 0; overflow: hidden; }
+.hero .top { display: grid; grid-template-columns: 1fr 330px; gap: 28px; }
+.hero .kick { font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--teal); }
+.hero h1 { font-family: var(--display); font-weight: 900; font-size: 44px; line-height: 1.02; margin-top: 12px; letter-spacing: -.02em; }
+.hero h1 span { color: var(--voice); }
+.hero .sub { margin-top: 12px; font-size: 15px; opacity: .85; max-width: 470px; }
+.big { display: flex; align-items: flex-end; gap: 18px; margin-top: 18px; }
+.big div b { display: block; font-family: var(--display); font-weight: 900; font-size: 54px; line-height: 1; }
+.big .now b { color: var(--deep-ink); opacity: .55; }
+.big .tgt b { color: var(--voice); }
+.big span { font-size: 12px; opacity: .8; }
+.big .arrow { font-family: var(--display); font-size: 32px; color: var(--teal); padding-bottom: 18px; }
+.mic-box { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.14); border-radius: 18px; padding: 16px 16px 14px; align-self: start; }
+.badge { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 10px; background: var(--teal-soft); color: var(--teal); border-radius: 99px; padding: 4px 10px; }
+.badge i { width: 7px; height: 7px; border-radius: 50%; background: var(--voice); animation: blink 1.2s ease-in-out infinite; }
+@keyframes blink { 50% { opacity: .2; } }
+.wave { display: flex; align-items: center; gap: 3px; height: 76px; margin: 12px 0 8px; }
+.wave i { flex: 1; height: 100%; border-radius: 3px; background: var(--voice); transform: scaleY(.15); animation: talk 1.4s ease-in-out infinite; }
+@keyframes talk { 0%, 100% { transform: scaleY(.12); } 50% { transform: scaleY(var(--h)); } }
+.said { font-size: 13px; line-height: 1.4; min-height: 38px; }
+.said mark { background: var(--amber-soft); color: var(--ink); border-bottom: 2px solid var(--amber); padding: 0 2px; }
+.mic-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
+.mic { width: 44px; height: 44px; border-radius: 50%; background: var(--voice); display: grid; place-items: center; position: relative; flex: none; }
+.mic::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--voice); animation: ring 1.8s ease-out infinite; }
+@keyframes ring { from { transform: scale(.8); opacity: 1; } to { transform: scale(1.5); opacity: 0; } }
+.mic svg { width: 20px; height: 20px; }
+.mic-row b { font-weight: 800; font-size: 13px; }
+.mic-row span { display: block; font-size: 11px; opacity: .7; }
+.strip { margin: 22px -30px 0; padding: 10px 30px; background: rgba(0,0,0,.18); display: flex; gap: 22px; font-family: var(--mono); font-size: 10.5px; color: var(--deep-ink); opacity: .9; }
+.strip b { color: var(--teal); font-weight: 600; }
+
+/* ---------- landscape ---------- */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-top: 16px; border-top: 2px solid var(--ink); }
+.stat { padding: 12px 14px 12px 0; border-bottom: 1px solid var(--rule); animation: rise .6s both; }
+.stat + .stat { padding-left: 14px; border-left: 1px solid var(--rule); }
+.stat:nth-child(5) { padding-left: 0; border-left: 0; }
+.stat b { display: block; font-family: var(--display); font-weight: 700; font-size: 28px; line-height: 1.05; color: var(--teal); }
+.stat span { font-size: 12px; }
+.stat small { display: block; font-size: 10.5px; color: var(--muted); }
+.stat.hot b { color: var(--voice); }
+.infra { display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px; margin-top: 16px; align-items: start; }
+.claim { font-family: var(--display); font-weight: 700; font-size: 20px; line-height: 1.2; }
+.claim em { font-style: normal; color: var(--voice); }
+.facts { list-style: none; padding: 0; margin-top: 10px; display: grid; gap: 4px; font-size: 12.5px; }
+.facts li::before { content: "▸ "; color: var(--teal); }
+.barrier { background: var(--voice-soft); border-radius: 12px; padding: 14px 16px; animation: rise .6s 1s both; }
+.barrier .row { display: flex; gap: 12px; align-items: baseline; margin-top: 8px; }
+.barrier .row b { font-family: var(--display); font-weight: 700; font-size: 26px; color: var(--voice); min-width: 82px; }
+.barrier .row span { font-size: 12.5px; }
+
+/* ---------- research ---------- */
+.res { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 16px; }
+.segs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.segs span { font-size: 12px; padding: 4px 10px; border: 1px solid var(--rule); border-radius: 99px; color: var(--muted); animation: fade .5s both; }
+.segs span.sel { border: 2px solid var(--voice); color: var(--ink); font-weight: 800; background: var(--voice-soft); }
+.why { list-style: none; padding: 0; margin-top: 10px; display: grid; gap: 5px; font-size: 12.5px; }
+.why li { animation: rise .5s both; }
+.why b { font-weight: 800; }
+.funnel { margin-top: 8px; display: grid; gap: 8px; }
+.fn { display: grid; grid-template-columns: 1fr 64px; align-items: center; gap: 10px; }
+.fn .bar { height: 30px; border-radius: 4px; background: var(--teal); transform-origin: left; animation: growx 1s cubic-bezier(.2,.8,.2,1) both; display: flex; align-items: center; padding-left: 10px; color: var(--card); font-weight: 800; font-size: 12px; white-space: nowrap; }
+.fn .bar.lo { background: var(--voice); }
+.fn b { font-family: var(--display); font-weight: 900; font-size: 24px; text-align: right; }
+.issues { margin-top: 16px; display: grid; gap: 7px; }
+.iss { display: grid; grid-template-columns: 210px 1fr 40px; gap: 10px; align-items: center; font-size: 12.5px; }
+.iss .tr { height: 10px; background: var(--rule); border-radius: 5px; overflow: hidden; }
+.iss .tr i { display: block; height: 100%; background: var(--voice); border-radius: 5px; transform-origin: left; animation: growx .9s cubic-bezier(.2,.8,.2,1) both; }
+.iss b { font-family: var(--mono); font-weight: 600; font-size: 12px; text-align: right; }
+.quotes { margin-top: 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.quotes p { font-size: 12.5px; font-style: italic; border-left: 3px solid var(--amber); padding-left: 10px; animation: fade .6s both; }
+
+/* ---------- problem and prioritization ---------- */
+.prob { display: grid; grid-template-columns: 1fr 380px; gap: 28px; margin-top: 14px; }
+.core { background: var(--deep); color: var(--deep-ink); border-radius: 12px; padding: 16px 18px; animation: rise .6s .2s both; }
+.core .label { color: var(--teal); }
+.core p { margin-top: 6px; font-size: 14px; }
+.insight { margin-top: 12px; font-size: 13px; font-style: italic; border-left: 3px solid var(--voice); padding-left: 12px; }
+.mm { margin-top: 12px; font-size: 13px; }
+.mm b { font-weight: 800; }
+.dirs { margin-top: 12px; display: grid; gap: 8px; }
+.dir { display: grid; grid-template-columns: 30px 1fr; gap: 10px; font-size: 12px; animation: rise .5s both; }
+.dir .k { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-family: var(--display); font-weight: 700; font-size: 13px; border: 2px solid var(--muted); color: var(--muted); }
+.dir.win .k { border-color: var(--voice); background: var(--voice); color: var(--card); }
+.dir b { font-weight: 800; font-size: 12.5px; }
+.matrix { position: relative; height: 300px; border-left: 2px solid var(--ink); border-bottom: 2px solid var(--ink); margin: 10px 0 44px 30px; background:
+  linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / 100% 33.33%,
+  linear-gradient(90deg, var(--rule) 1px, transparent 1px) 0 0 / 25% 100%; }
+.matrix .ax { position: absolute; font-family: var(--mono); font-size: 9.5px; color: var(--muted); text-transform: uppercase; }
+.matrix .yl { left: -26px; top: 50%; transform: rotate(-90deg) translateX(-50%); transform-origin: left top; white-space: nowrap; }
+.matrix .xl { bottom: -40px; left: 50%; transform: translateX(-50%); white-space: nowrap; }
+.matrix .tk { position: absolute; font-family: var(--mono); font-size: 9px; color: var(--muted); }
+.pt { position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; display: grid; place-items: center; font-family: var(--display); font-weight: 900; font-size: 18px; animation: pop .6s both; border: 2px solid var(--muted); color: var(--muted); background: var(--card); }
+.pt.win { background: var(--voice); border-color: var(--voice); color: var(--card); width: 56px; height: 56px; margin: -28px 0 0 -28px; }
+.pt small { position: absolute; top: 100%; margin-top: 4px; left: 50%; transform: translateX(-50%); white-space: nowrap; font-family: var(--mono); font-size: 9.5px; font-weight: 400; color: var(--muted); }
+.pick { position: absolute; right: 10px; bottom: 12px; font-family: var(--display); font-weight: 900; font-size: 13px; color: var(--voice); border: 2.5px solid var(--voice); padding: 4px 8px; border-radius: 4px; transform: rotate(-6deg); animation: stamp .6s 1.4s both; }
+
+/* ---------- solution ---------- */
+.sol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+.ph { border: 2px solid var(--ink); border-radius: 22px; padding: 12px 12px 14px; background: var(--paper); animation: rise .6s both; min-height: 248px; }
+.ph .st { font-family: var(--mono); font-size: 9.5px; color: var(--muted); display: flex; justify-content: space-between; }
+.ph h4 { font-family: var(--display); font-weight: 700; font-size: 14px; margin-top: 8px; }
+.modes { display: flex; gap: 4px; margin-top: 8px; flex-wrap: wrap; }
+.modes span { font-size: 10.5px; padding: 3px 7px; border-radius: 99px; border: 1px solid var(--rule); background: var(--card); }
+.modes span.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.sug { margin-top: 8px; display: grid; gap: 4px; font-size: 11px; }
+.sug div { background: var(--card); border-radius: 8px; padding: 5px 8px; }
+.cta { margin-top: 10px; background: var(--voice); color: #fff; border-radius: 99px; padding: 7px 10px; text-align: center; font-weight: 800; font-size: 11.5px; }
+.or { text-align: center; font-size: 10.5px; color: var(--muted); margin-top: 3px; }
+.ph .badge { margin-top: 8px; }
+.ph .txt { font-size: 12px; margin-top: 10px; background: var(--card); border-radius: 8px; padding: 8px; }
+.ph .txt mark { background: var(--amber-soft); color: var(--ink); border-bottom: 2px solid var(--amber); }
+.ph .fix { font-size: 10.5px; color: var(--amber); margin-top: 5px; font-weight: 800; }
+.btns { display: flex; justify-content: space-between; margin-top: 10px; font-size: 11px; font-weight: 800; }
+.btns span { padding: 4px 10px; border-radius: 99px; border: 1px solid var(--rule); }
+.btns span.go { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.small-wave { display: flex; gap: 2px; height: 26px; align-items: center; margin-top: 10px; }
+.small-wave i { flex: 1; background: var(--voice); border-radius: 2px; opacity: .8; }
+.cap { font-size: 11.5px; margin-top: 8px; }
+.cap b { font-family: var(--mono); font-size: 10px; color: var(--voice); margin-right: 4px; }
+.notdo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 16px; }
+.notdo div { border-top: 3px solid var(--voice); padding-top: 8px; font-size: 12px; animation: rise .5s both; }
+.notdo b { display: block; font-family: var(--display); font-weight: 700; font-size: 14px; color: var(--voice); margin-bottom: 3px; }
+
+/* ---------- metrics ---------- */
+.ns { display: grid; grid-template-columns: 1fr 300px; gap: 24px; margin-top: 14px; align-items: center; }
+.ns .lab { font-family: var(--display); font-weight: 700; font-size: 18px; line-height: 1.2; }
+.ns p { font-size: 12.5px; margin-top: 6px; }
+.gauge { position: relative; height: 70px; }
+.gauge .bg { position: absolute; left: 0; right: 0; top: 28px; height: 14px; border-radius: 7px; background: var(--rule); }
+.gauge .now { position: absolute; left: 0; top: 28px; height: 14px; width: 6%; border-radius: 7px; background: var(--muted); }
+.gauge .to { position: absolute; left: 0; top: 28px; height: 14px; width: 25%; border-radius: 7px; background: var(--voice); transform-origin: left; animation: growx 1.6s .5s cubic-bezier(.2,.8,.2,1) both; }
+.gauge .m { position: absolute; top: 0; font-family: var(--mono); font-size: 10px; transform: translateX(-50%); }
+.gauge .m2 { top: 48px; }
+.tree { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 18px; position: relative; }
+.br { border-radius: 10px; padding: 10px 10px 12px; background: var(--paper); animation: rise .6s both; }
+.br h4 { font-family: var(--display); font-weight: 700; font-size: 12.5px; text-transform: uppercase; letter-spacing: .02em; }
+.br .q { font-size: 10.5px; color: var(--muted); margin-top: 2px; min-height: 30px; }
+.br ul { list-style: none; padding: 0; margin-top: 6px; display: grid; gap: 6px; }
+.br li { font-size: 11px; line-height: 1.3; }
+.br li b { display: block; font-family: var(--mono); font-weight: 600; font-size: 11.5px; color: var(--teal); }
+.br.guard { background: var(--amber-soft); }
+.br.guard li b { color: var(--amber); }
+.wont { margin-top: 14px; display: flex; gap: 12px; align-items: center; font-size: 12.5px; background: var(--voice-soft); border-radius: 10px; padding: 10px 14px; animation: fade .6s 1.4s both; }
+.wont b { font-family: var(--display); font-weight: 700; font-size: 12.5px; color: var(--voice); white-space: nowrap; }
+
+/* ---------- competition and future ---------- */
+.comp { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 12px; }
+.comp th { text-align: left; font-family: var(--mono); font-weight: 600; font-size: 9.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 0 10px 6px 0; border-bottom: 2px solid var(--ink); }
+.comp td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.comp tr { animation: fade .5s both; }
+.comp td:first-child { font-family: var(--display); font-weight: 700; font-size: 12.5px; width: 150px; }
+.comp tr.us td { background: var(--voice-soft); }
+.comp tr.us td:first-child { color: var(--voice); padding-left: 8px; }
+.comp td:last-child { color: var(--voice); }
+.opp { margin-top: 12px; font-size: 13px; font-weight: 600; }
+.future { margin-top: 16px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.future div { font-size: 11.5px; border-left: 3px solid var(--teal); padding: 2px 0 2px 8px; animation: rise .5s both; }
+.future b { display: block; font-weight: 800; font-size: 12px; }
+
+/* ---------- responsive ---------- */
+@media (max-width: 980px) { .sheet { width: auto; } }
+</style>
+
+<main class="sheet">
+
+  <!-- 01 hero -->
+  <section class="hero" data-panel="01_hero" data-alt="ChatGPT Voice Input, India growth strategy. A 3 milestone product case study on driving voice adoption among urban Indian mobile users aged 25 to 34, from market research and user insight to solution design, annotated wireframes and a KPI tracking plan. Only 6 percent of surveyed users use voice regularly. The target: grow weekly active voice conversation users (WAVCU) from about 6 percent to 25 percent within 3 months of launch. An animated voice waveform shows a listening state with the privacy badge No auto send, review first, a live transcript with one amber auto correction (Bangalore corrected to Bengaluru), and a primary mic button labelled Tap to speak, Hinglish OK. Independent case study, not OpenAI material.">
+    <div class="top">
+      <div>
+        <div class="kick">Product case study · 3 milestones · metrics and growth</div>
+        <h1>ChatGPT <span>Voice Input</span>, India growth strategy</h1>
+        <p class="sub">Driving voice adoption among urban Indian mobile users aged 25 to 34: market research, user insight, solution design, annotated wireframes and a full KPI tracking plan.</p>
+        <div class="big">
+          <div class="now"><b>6%</b><span>use voice regularly today</span></div>
+          <div class="arrow">→</div>
+          <div class="tgt"><b>25%</b><span>WAVCU target, 3 months after launch</span></div>
+        </div>
+      </div>
+      <div class="mic-box">
+        <span class="badge"><i></i>No auto send · Review first</span>
+        <div class="wave" id="wave"></div>
+        <p class="said">“Write a follow up email to the client for the <mark>Bengaluru</mark> project…”</p>
+        <div class="mic-row">
+          <div class="mic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div>
+          <div><b>Tap to speak · Hinglish OK</b><span>or type</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="strip"><span><b>Core insight</b> Voice feels socially awkward and untrustworthy in real environments</span><span>Independent case study, not OpenAI material</span></div>
+  </section>
+
+  <!-- 02 landscape -->
+  <section class="track" data-panel="02_landscape" data-alt="Milestone 1, India's voice tech landscape. 958 million active internet users, 94.7 percent on Android. 62 percent prefer voice while multitasking. 300 million plus monthly voice search queries. 7 billion WhatsApp voice notes sent daily in India. Hinglish demand is 10 times that of pure Hindi. 40 percent of rural users bypass literacy via voice. India voice commerce projected at 40 billion dollars by 2025, at 29.6 percent CAGR. About 1 billion users reachable. Voice isn't a feature in India, it is infrastructure: rural growth is outpacing urban 4 times, Jio has driven data costs to about 8 rupees per GB, and BHASHINI and INDICVOICES (7,348 hours of voice data) are building the linguistic backbone for all 22 scheduled languages. Top barriers: accent error rates above 20 percent, and 33 percent of users avoid always on mics.">
+    <div class="ch"><span class="id">M1 · CH 01</span><span class="kick">India's voice tech landscape</span></div>
+    <h2>Voice isn't a feature in India. <em>It's infrastructure.</em></h2>
+    <div class="stats">
+      <div class="stat" style="animation-delay:.1s"><b>958M</b><span>active internet users</span><small>94.7% on Android</small></div>
+      <div class="stat hot" style="animation-delay:.2s"><b>62%</b><span>prefer voice while multitasking</span></div>
+      <div class="stat" style="animation-delay:.3s"><b>300M+</b><span>monthly voice search queries</span></div>
+      <div class="stat hot" style="animation-delay:.4s"><b>7B</b><span>daily WhatsApp voice notes</span><small>sent in India</small></div>
+      <div class="stat hot" style="animation-delay:.5s"><b>10×</b><span>Hinglish demand vs pure Hindi</span></div>
+      <div class="stat" style="animation-delay:.6s"><b>40%</b><span>of rural users bypass literacy</span><small>via voice</small></div>
+      <div class="stat" style="animation-delay:.7s"><b>$40B</b><span>India voice commerce by 2025</span><small>projected, 29.6% CAGR</small></div>
+      <div class="stat" style="animation-delay:.8s"><b>~1B</b><span>users reachable</span><small>by speech first experiences</small></div>
+    </div>
+    <div class="infra">
+      <div>
+        <p class="claim">The rails are already laid: <em>cheap data, voice habits, language models for 22 languages.</em></p>
+        <ul class="facts">
+          <li>Rural growth outpacing urban 4×</li>
+          <li>Jio effect: data at about ₹8/GB</li>
+          <li>BHASHINI covers all 22 scheduled languages</li>
+          <li>INDICVOICES: 7,348 hours of voice data</li>
+        </ul>
+      </div>
+      <div class="barrier">
+        <span class="label">Top barriers to overcome</span>
+        <div class="row"><b>&gt;20%</b><span>accent error rates</span></div>
+        <div class="row"><b>33%</b><span>of users avoid always on mics (privacy)</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 research -->
+  <section class="track" data-panel="03_research" data-alt="Milestone 2, segment and research. Five segments were evaluated: students 18 to 24, working professionals 25 to 34, content creators, job seekers, and regional language users. Working professionals 25 to 34 were selected: the largest user base (32.9 percent of global ChatGPT users, about 230 million), peak earning years with the highest willingness to pay, a high friction match, scalable behavior change with enterprise ripple effects, and the most frequent AI users. Research: a survey of 30 plus active Indian mobile ChatGPT users and 5 to 6 in depth interviews. Funnel: 42 percent are aware the voice feature exists, 28 percent tried it at least once, 6 percent use it regularly. Top reported issues: accent or language recognition failures 68 percent, privacy discomfort in public spaces 61 percent, prefer to review text before sending 57 percent, didn't know the feature existed 43 percent, voice feels slower than typing 38 percent. Quotes: it will mishear my accent and send something embarrassing; feels awkward speaking to my phone like I'm on a call.">
+    <div class="ch"><span class="id">M2 · CH 02</span><span class="kick">Target segment and user research</span></div>
+    <h2>42% know it exists. <em>6% actually use it.</em></h2>
+    <div class="res">
+      <div>
+        <span class="label">Five segments evaluated, one selected</span>
+        <div class="segs">
+          <span style="animation-delay:.1s">Students (18 to 24)</span>
+          <span class="sel" style="animation-delay:.2s">Working professionals (25 to 34) ✓</span>
+          <span style="animation-delay:.3s">Content creators</span>
+          <span style="animation-delay:.4s">Job seekers</span>
+          <span style="animation-delay:.5s">Regional language users</span>
+        </div>
+        <ul class="why">
+          <li style="animation-delay:.5s"><b>Largest user base:</b> 32.9% of global ChatGPT users (~230M)</li>
+          <li style="animation-delay:.6s"><b>Peak earning years:</b> highest willingness to pay for productivity tools</li>
+          <li style="animation-delay:.7s"><b>High friction match:</b> technical users who still can't use voice comfortably</li>
+          <li style="animation-delay:.8s"><b>Scalable behavior change:</b> enterprise ripple effects</li>
+          <li style="animation-delay:.9s"><b>Most frequent AI users:</b> daily use for complex work tasks</li>
+        </ul>
+        <div class="quotes">
+          <p style="animation-delay:1.6s">“It will mishear my accent and send something embarrassing.”</p>
+          <p style="animation-delay:1.8s">“Feels awkward speaking to my phone like I'm on a call.”</p>
+        </div>
+      </div>
+      <div>
+        <span class="label">Survey of 30+ users, plus 5 to 6 interviews</span>
+        <div class="funnel">
+          <div class="fn"><div class="bar" style="width:100%;animation-delay:.3s">Aware the feature exists</div><b>42%</b></div>
+          <div class="fn"><div class="bar" style="width:66.7%;animation-delay:.6s">Tried it once</div><b>28%</b></div>
+          <div class="fn"><div class="bar lo" style="width:14.3%;animation-delay:.9s"></div><b>6%</b></div>
+        </div>
+        <p class="note" style="margin-top:4px">Use it regularly: 6%. Bars scaled to the 42% aware.</p>
+        <div class="issues" id="issues"><span class="label">Top reported issues</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 04 prioritization -->
+  <section class="track" data-panel="04_prioritization" data-alt="The core barrier: the interface offers no privacy safeguards for shared spaces, and users lack trust in the app's ability to parse Indian accents or Hinglish, with no way to silently correct errors before sending. The real problem is a mental model mismatch: the UI looks and behaves like a search bar, so users treat it like one. The interface is the teacher, and right now it teaches the wrong lesson. Three directions were plotted by impact and effort. Direction A, contextual modes plus a rich empty state: high impact, medium effort, selected. Direction B, a dedicated voice onboarding flow: medium impact, low effort, rejected because onboarding flows are skipped by more than 60 percent of users and it is one shot. Direction C, a voice first alternative app mode: high impact, very high effort, rejected as niche and a false binary. Why A: context primes intent, the empty state is the biggest mental model lever, and it works every session.">
+    <div class="ch"><span class="id">M3 · CH 03</span><span class="kick">Problem framing and prioritization</span></div>
+    <h2>The interface is the teacher, and it's teaching <em>the wrong lesson.</em></h2>
+    <div class="prob">
+      <div>
+        <div class="core"><span class="label">Core barrier</span><p>No privacy safeguards for shared spaces, and low trust that the app can parse Indian accents or Hinglish, with <b>no way to silently correct errors before sending.</b></p></div>
+        <p class="mm"><b>Mental model mismatch.</b> The UI looks and behaves like a search bar, so users treat it like one: typed queries, no conversation, voice feels out of place.</p>
+        <div class="dirs">
+          <div class="dir win" style="animation-delay:.5s"><span class="k">A</span><div><b>Contextual modes + rich empty state.</b> Mode selector (Commute, Work, Create, Learn) and curated suggestions; voice becomes the primary CTA. Context primes intent, and it works every session.</div></div>
+          <div class="dir" style="animation-delay:.7s"><span class="k">B</span><div><b>Dedicated voice onboarding flow.</b> One shot: onboarding flows are skipped by &gt;60% of users.</div></div>
+          <div class="dir" style="animation-delay:.9s"><span class="k">C</span><div><b>Voice first alternative app mode.</b> Niche, and it creates a false binary: users who never opt in never meet voice.</div></div>
+        </div>
+      </div>
+      <div>
+        <span class="label">Impact against effort</span>
+        <div class="matrix">
+          <span class="ax yl">Impact →</span>
+          <span class="ax xl">Effort →</span>
+          <span class="tk" style="left:3%;bottom:-16px">low</span><span class="tk" style="left:28%;bottom:-16px">medium</span><span class="tk" style="left:53%;bottom:-16px">high</span><span class="tk" style="left:76%;bottom:-16px">very high</span>
+          <div class="pt" style="left:12.5%;top:50%;animation-delay:.9s">B<small>medium impact</small></div>
+          <div class="pt" style="left:87.5%;top:16.7%;animation-delay:1.1s">C<small>niche</small></div>
+          <div class="pt win" style="left:37.5%;top:16.7%;animation-delay:.6s">A<small>selected</small></div>
+          <span class="pick">PICK: A</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 05 solution -->
+  <section class="track" data-panel="05_solution" data-alt="The solution, following Priya, 28, a product manager in Bengaluru, through five moments: opens app and is greeted by name with the mode selector visible; selects Work and suggestion cards update; taps the mic, which is the primary CTA, and a privacy badge appears instantly; reviews the transcript, edits one word, sees the amber correction and sends; continues by voice as the mic stays primary and a habit forms. Four key features: 1 a contextual mode selector (Commute, Work, Create, Learn) that updates suggestion cards, default tone and mic label; 2 voice as the primary CTA, fixing the 43 percent discoverability gap; 3 a privacy badge during recording, No auto send, review first, countering the 61 percent privacy anxiety; 4 an editable transcript with amber highlighted auto corrections and one tap undo, addressing the number one barrier to trust. Explicitly not doing: no auto send (one bad send means permanent abandonment), no always on mic (33 percent of Indian users already avoid them), no forced mode selection (modes are suggestions, not gates).">
+    <div class="ch"><span class="id">M3 · CH 04</span><span class="kick">Solution: Priya, 28, product manager, Bengaluru</span></div>
+    <h2>Make voice the obvious, <em>safe</em> first move.</h2>
+    <div class="sol">
+      <div class="ph" style="animation-delay:.2s">
+        <div class="st"><span>9:41</span><span>home, redesigned</span></div>
+        <h4>Good morning, Priya<br>What's the plan?</h4>
+        <div class="modes"><span>Commute</span><span class="on">Work</span><span>Create</span><span>Learn</span></div>
+        <div class="sug"><div>› Draft a follow up email to the client</div><div>› Summarise my notes from yesterday</div></div>
+        <div class="cta">Tap to speak · Hinglish OK</div><div class="or">or type</div>
+        <p class="cap"><b>1</b>Mode selector sets context, tone and mic label. <b>2</b>Voice is the primary CTA, fixing the 43% discoverability gap.</p>
+      </div>
+      <div class="ph" style="animation-delay:.45s">
+        <div class="st"><span>9:42</span><span>step 3, listening</span></div>
+        <span class="badge"><i></i>No auto send · Review first</span>
+        <div class="small-wave" id="sw"></div>
+        <div class="txt">Write a follow up email to the client for the Bangalore project…</div>
+        <div class="or" style="margin-top:8px">Tap to stop</div>
+        <p class="cap"><b>3</b>Privacy badge stays visible throughout recording, countering the 61% privacy anxiety.</p>
+      </div>
+      <div class="ph" style="animation-delay:.7s">
+        <div class="st"><span>9:42</span><span>step 4, review</span></div>
+        <h4>Review before sending</h4>
+        <div class="txt">Write a follow up email to the client for the <mark>Bengaluru</mark> project about the revised timeline</div>
+        <div class="fix">Auto corrected 1 word · tap to undo</div>
+        <div class="btns"><span>Record again</span><span>Tone: Professional</span><span class="go">Send</span></div>
+        <p class="cap"><b>4</b>Editable transcript, corrections visible in amber: the #1 barrier to trust.</p>
+      </div>
+    </div>
+    <div class="notdo">
+      <div style="animation-delay:1s"><b>No auto send. Ever.</b>One bad send means permanent abandonment. Non negotiable.</div>
+      <div style="animation-delay:1.15s"><b>No always on mic.</b>Tap to speak only. 33% of Indian users already avoid always on mics.</div>
+      <div style="animation-delay:1.3s"><b>No forced mode selection.</b>Modes are suggestions, not gates. The mic works without one.</div>
+    </div>
+  </section>
+
+  <!-- 06 metrics -->
+  <section class="track" data-panel="06_metrics" data-alt="KPI tree and success metrics. North star: Weekly Active Voice Conversation Users (WAVCU), the share of weekly active users who complete at least one voice initiated conversation per week. Target: from about 6 percent to 25 percent among urban Indian mobile users within 3 months of launch. Secondary: week 4 retention above 50 percent and voice to voice adoption rate above 35 percent. Acquisition (did we fix discoverability): mic tap rate above 30 percent of sessions, currently estimated below 10 percent; mode selector engagement above 40 percent; voice initiated first session rate for new users above 20 percent. Activation (did we fix first use trust): first voice session completion above 75 percent; mid session voice abandonment below 15 percent; transcript edit rate tracked only, as a health signal. Engagement: average voice session duration at least 5 minutes; more than 3 voice sessions per active user per week; voice utterances per session increasing. Retention: week 4 voice retention above 50 percent; voice DAU to MAU ratio improving monthly. Quality guardrails: Hinglish transcription accuracy at least 95 percent, else escalate to the STT fine tuning team; CSAT for voice sessions at least 4.2 out of 5, prompted after the first 3 voice sessions; overall text session rate must not decrease. Not tracked as success: raw voice session starts; only completed voice conversations count toward WAVCU.">
+    <div class="ch"><span class="id">M3 · CH 05</span><span class="kick">KPI tree and tracking plan</span></div>
+    <h2>Count conversations, <em>not mic taps.</em></h2>
+    <div class="ns">
+      <div>
+        <span class="label">North star</span>
+        <p class="lab">Weekly Active Voice Conversation Users (WAVCU)</p>
+        <p>Share of weekly active users who complete at least one voice initiated conversation per week. Secondary: <b>week 4 retention &gt;50%</b>, <b>voice to voice adoption &gt;35%</b>.</p>
+      </div>
+      <div class="gauge">
+        <div class="bg"></div><div class="to"></div><div class="now"></div>
+        <span class="m m2" style="left:6%">~6% now</span>
+        <span class="m" style="left:25%;color:var(--voice)">25% in 3 months</span>
+        <span class="m m2" style="right:0;left:auto;transform:none">100%</span>
+      </div>
+    </div>
+    <div class="tree">
+      <div class="br" style="animation-delay:.3s"><h4>Acquisition</h4><p class="q">Did we fix discoverability?</p><ul><li><b>&gt;30%</b>mic tap rate per session (now est. &lt;10%)</li><li><b>&gt;40%</b>mode selector engagement</li><li><b>&gt;20%</b>voice initiated first session, new users</li></ul></div>
+      <div class="br" style="animation-delay:.45s"><h4>Activation</h4><p class="q">Did we fix first use trust?</p><ul><li><b>&gt;75%</b>first voice session completion, tap to send</li><li><b>&lt;15%</b>mid session voice abandonment</li><li><b>track only</b>transcript edit rate, a health signal</li></ul></div>
+      <div class="br" style="animation-delay:.6s"><h4>Engagement</h4><p class="q">Is voice used deeply?</p><ul><li><b>≥5 min</b>average voice session</li><li><b>&gt;3</b>voice sessions per user per week</li><li><b>rising</b>utterances per session</li></ul></div>
+      <div class="br" style="animation-delay:.75s"><h4>Retention</h4><p class="q">Did we build a habit?</p><ul><li><b>&gt;50%</b>week 4 voice retention</li><li><b>&gt;3</b>sessions per active user per week</li><li><b>improving</b>voice DAU / MAU, monthly</li></ul></div>
+      <div class="br guard" style="animation-delay:.9s"><h4>Guardrails</h4><p class="q">Watched even if all else looks good</p><ul><li><b>≥95%</b>Hinglish accuracy, else escalate to STT tuning</li><li><b>≥4.2 / 5</b>voice CSAT, asked after 3 sessions</li><li><b>no decrease</b>overall text session rate</li></ul></div>
+    </div>
+    <div class="wont"><b>Not success:</b><span>raw voice session starts. A user who taps the mic, abandons, and goes back to typing has not been helped. Only completed voice conversations count toward WAVCU.</span></div>
+  </section>
+
+  <!-- 07 landscape and future -->
+  <section class="track" data-panel="07_competition_future" data-alt="Competitive landscape in India. Google Assistant: best in class Indian English and Hindi accuracy, deep ecosystem (Maps, Pay, YouTube), background noise resilience; gaps: limited vernacular depth beyond Hindi, no multi turn memory. Amazon Alexa: strong smart home integration, third party skills, improving Hindi; gaps: limited mobile penetration, hardware first design. Apple Siri: privacy first on device processing, good Indian English; gaps: iOS under 5 percent of the India market, limited vernacular. ChatGPT Voice: natural multi turn dialogue, multimodal voice plus text plus image, strong Hinglish comprehension; gaps: mic buried in the UI, no regional language support beyond Hindi, 1 hour session limit, no privacy badge. Opportunity: prioritize mic discoverability, Hinglish accent tuning to at least 95 percent accuracy, and vernacular onboarding to capture India's 300 million plus voice first users. Future scope: vernacular expansion via BHASHINI, earphone detection signal, session memory, a personalized voice recap digest, enterprise ripple, backend Hinglish STT fine tuning, and auto fallback to text in noisy settings.">
+    <div class="ch"><span class="id">M1 · CH 06</span><span class="kick">Competitive landscape and future scope</span></div>
+    <h2>Win on <em>conversation,</em> fix the front door.</h2>
+    <table class="comp">
+      <tr><th>Player</th><th>Key strengths</th><th>Key gaps in India</th></tr>
+      <tr style="animation-delay:.2s"><td>Google Assistant</td><td>Best in class Indian English and Hindi accuracy; deep ecosystem (Maps, Pay, YouTube); background noise resilience</td><td>Limited vernacular depth beyond Hindi; no multi turn memory</td></tr>
+      <tr style="animation-delay:.35s"><td>Amazon Alexa</td><td>Smart home integration; third party skill ecosystem; improving Hindi</td><td>Limited mobile penetration; hardware first design</td></tr>
+      <tr style="animation-delay:.5s"><td>Apple Siri</td><td>Privacy first, on device processing; good Indian English</td><td>iOS is under 5% of the India market; limited vernacular</td></tr>
+      <tr class="us" style="animation-delay:.65s"><td>ChatGPT Voice</td><td>Natural multi turn dialogue; multimodal (voice, text, image); strong Hinglish comprehension</td><td>Mic buried in UI; no regional languages beyond Hindi; 1 hour session limit; no privacy badge</td></tr>
+    </table>
+    <p class="opp">Opportunity: mic discoverability, Hinglish accent tuning (≥95% accuracy) and vernacular onboarding, to capture India's 300M+ voice first users.</p>
+    <div class="future">
+      <div style="animation-delay:1s"><b>Vernacular expansion</b>Tamil, Telugu, Bengali, Marathi via BHASHINI</div>
+      <div style="animation-delay:1.1s"><b>Earphone detection</b>auto enable voice, a privacy safe trigger</div>
+      <div style="animation-delay:1.2s"><b>Session memory</b>context across sessions for returning users</div>
+      <div style="animation-delay:1.3s"><b>Voice recap digest</b>a personalized daily habit nudge</div>
+      <div style="animation-delay:1.4s"><b>Enterprise ripple</b>team wide usage in corporate settings</div>
+      <div style="animation-delay:1.5s"><b>Hinglish STT tuning</b>a dedicated acoustic model, above 95%</div>
+      <div style="animation-delay:1.6s"><b>Auto fallback to text</b>suggest typing when noisy, no earphones</div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// hero waveform: bars with varied height, speed and phase
+(function () {
+  const w = document.getElementById("wave");
+  for (let i = 0; i < 44; i++) {
+    const env = 0.35 + 0.65 * Math.sin((i / 43) * Math.PI);
+    const h = (0.3 + 0.7 * env * (0.55 + 0.45 * Math.abs(Math.sin(i * 1.7)))).toFixed(2);
+    const dur = (0.9 + ((i * 37) % 9) / 10).toFixed(2);
+    const del = (-((i * 53) % 13) / 10).toFixed(2);
+    const b = document.createElement("i");
+    b.setAttribute("style", `--h:${h};animation-duration:${dur}s;animation-delay:${del}s`);
+    w.appendChild(b);
+  }
+  const s = document.getElementById("sw");
+  for (let i = 0; i < 30; i++) {
+    const b = document.createElement("i");
+    b.style.height = (20 + 80 * Math.abs(Math.sin(i * 0.9) * Math.sin(i * 0.31 + 1))).toFixed(0) + "%";
+    s.appendChild(b);
+  }
+})();
+// reported issues bars
+(function () {
+  const box = document.getElementById("issues");
+  [["Accent or language recognition failures", 68], ["Privacy discomfort in public spaces", 61], ["Prefer to review text before sending", 57], ["Didn't know voice feature existed", 43], ["Voice feels slower than typing", 38]].forEach(([t, v], i) => {
+    box.insertAdjacentHTML("beforeend", `<div class="iss"><span>${t}</span><div class="tr"><i style="width:${v}%;animation-delay:${(1 + i * 0.15).toFixed(2)}s"></i></div><b>${v}%</b></div>`);
+  });
+})();
+</script>
